@@ -320,11 +320,11 @@ public class Adapter extends SelectableAdapter<ViewHolder> implements ViewHolder
                 token = Token.deserialize(stored);
                 if (token == null) {
                     Log.e(LOGTAG, "Token is null");
-                    return new Code("ERROR", 15);
+                    return new Code("错误", 15);
                 }
             } else {
                 Log.e(LOGTAG, "Stored is null");
-                return new Code("ERROR", 15);
+                return new Code("错误", 15);
             }
             Key key = mKeyStore.getKey(uuid, null);
             code = token.getCode(key);
@@ -335,7 +335,7 @@ public class Adapter extends SelectableAdapter<ViewHolder> implements ViewHolder
             throw e;
         } catch (GeneralSecurityException e) {
             Log.e(LOGTAG, "Exception", e);
-            return new Code("ERROR", 15);
+            return new Code("错误", 15);
         }
 
         final Long id = getItemId(position);

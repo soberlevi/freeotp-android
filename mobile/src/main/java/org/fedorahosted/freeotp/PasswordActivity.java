@@ -2,71 +2,29 @@ package org.fedorahosted.freeotp;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.Resources;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.text.Editable;
-import android.text.Html;
-import android.text.SpannableString;
 import android.text.TextWatcher;
-import android.text.method.LinkMovementMethod;
-import android.text.util.Linkify;
 import android.util.Log;
 import android.view.View;
-import android.widget.ProgressBar;
-import android.widget.TextView;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputLayout;
 
-import java.util.Locale;
-
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatEditText;
 
 import org.fedorahosted.freeotp.main.Activity;
 import org.fedorahosted.freeotp.utils.SystemBarInsets;
 
-import me.gosimple.nbvcxz.Nbvcxz;
-import me.gosimple.nbvcxz.resources.Configuration;
-import me.gosimple.nbvcxz.resources.ConfigurationBuilder;
-import me.gosimple.nbvcxz.scoring.Result;
 
 public class PasswordActivity extends AppCompatActivity {
-    private static class Evaluator extends AsyncTask<String, Void, Result> {
-        interface OnResultListener {
-            void onResult(Result result);
-        }
-
-        private OnResultListener mOnResultListener;
-        private Locale mLocale;
-
-        Evaluator(Locale locale, OnResultListener listener) {
-            mOnResultListener = listener;
-            mLocale = locale;
-        }
-
-        @Override
-        protected Result doInBackground(String... strings) {
-            Configuration cfg = new ConfigurationBuilder().setLocale(mLocale).createConfiguration();
-            return new Nbvcxz(cfg).estimate(strings[0]);
-        }
-
-        @Override
-        protected void onPostExecute(Result result) {
-            mOnResultListener.onResult(result);
-        }
-    }
-
     private static final String LOGTAG = "PasswordActivity";
 
     private AppCompatEditText mPassword;
     private AppCompatEditText mConfirm;
     private MaterialButton mDone;
-    private Evaluator mEvaluator;
-    private ProgressBar mProgress;
     private TextInputLayout mPasswordLayout;
     private TextInputLayout mConfirmLayout;
     private TokenPersistence mTokenBackup;
@@ -96,7 +54,6 @@ public class PasswordActivity extends AppCompatActivity {
         mPassword = findViewById(R.id.password);
         mConfirm = findViewById(R.id.confirm);
         mDone = findViewById(R.id.done);
-        mProgress = findViewById(R.id.progress);
         mPasswordLayout = findViewById(R.id.password_layout);
         mConfirmLayout = findViewById(R.id.confirm_layout);
 
@@ -131,38 +88,15 @@ public class PasswordActivity extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(Editable editable) {
-                mConfirmLayout.setVisibility(View.INVISIBLE);
+                // Simple rule only: at least 6 characters.
+                boolean valid = editable.toString().length() >= 6;
+                mConfirmLayout.setVisibility(valid ? View.VISIBLE : View.INVISIBLE);
                 mConfirmLayout.setError(null);
-                mPasswordLayout.setError(null);
+                mPasswordLayout.setError(editable.toString().length() == 0 || valid
+                        ? null
+                        : getResources().getString(R.string.password_too_short));
                 mDone.setEnabled(false);
                 mConfirm.setText("");
-
-                // Do not interrupt: an interrupt that lands while nbvcxz opens its dictionaries
-                // makes the resource stream null and the evaluator crashes the app.
-                if (mEvaluator != null)
-                    mEvaluator.cancel(false);
-
-                if (editable.toString().length() == 0) {
-                    mProgress.setVisibility(View.INVISIBLE);
-                    return;
-                }
-
-                mEvaluator = new Evaluator(getResources().getConfiguration().locale, new Evaluator.OnResultListener() {
-                    @Override
-                    public void onResult(Result result) {
-                        mProgress.setVisibility(View.INVISIBLE);
-
-                        boolean safe = result.isMinimumEntropyMet();
-                        String error = result.getFeedback().getWarning();
-
-                        mConfirmLayout.setVisibility(View.VISIBLE);
-                        mPasswordLayout.setError(safe ? null : error);
-                    }
-                });
-
-                mProgress.setVisibility(View.VISIBLE);
-
-                mEvaluator.execute(editable.toString());
             }
         });
 
@@ -186,16 +120,8 @@ public class PasswordActivity extends AppCompatActivity {
                 boolean zero = confirm.length() == 0;
 
                 mConfirmLayout.setError(zero || match ? null : error);
-                mDone.setEnabled(!zero && match);
+                mDone.setEnabled(!zero && match && password.length() >= 6);
             }
         });
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-
-        if (mEvaluator != null)
-            mEvaluator.cancel(false);
     }
 }

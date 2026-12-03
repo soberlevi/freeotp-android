@@ -60,4 +60,11 @@
         android:textColor="@android:color/white"
         android:text="@string/error_camera_open"
         />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/pick_album"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_margin="@dimen/margin"
+        android:text="@string/scan_from_album" />
 </org.fedorahosted.freeotp.utils.SquareFrameLayout>

@@ -4,14 +4,15 @@ android {
     compileSdk 35
     namespace 'org.fedorahosted.freeotp'
     defaultConfig {
-        applicationId "org.fedorahosted.freeotp"
+        applicationId "org.fedorahosted.freeotp.zhcn"
         minSdkVersion 23
         targetSdkVersion 35
-        versionCode 48
-        versionName "2.0.6"
+        versionCode 55
+        versionName "2.0.6-zh.7"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments clearPackageData: 'true'
         multiDexEnabled = true
+        resConfigs "zh", "zh-rCN"
     }
     buildTypes {
         release {
@@ -50,7 +51,6 @@ dependencies {
     implementation 'commons-codec:commons-codec:1.15'
     implementation 'com.google.code.gson:gson:2.10.1'
     implementation 'com.google.zxing:core:3.5.4'
-    implementation 'me.gosimple:nbvcxz:1.4.2'
     implementation 'androidx.appcompat:appcompat:1.7.1'
     implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
     implementation 'net.bytebuddy:byte-buddy:1.15.11'

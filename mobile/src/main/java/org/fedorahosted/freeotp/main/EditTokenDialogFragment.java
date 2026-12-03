@@ -58,16 +58,20 @@ public class EditTokenDialogFragment extends DialogFragment {
 
         mBinding.save.setOnClickListener(v -> {
             Bundle result = new Bundle();
-            result.putString("account", mBinding.account.getText().toString());
-            result.putString("issuer", mBinding.issuer.getText().toString());
+            String name = mBinding.account.getText().toString().trim();
+            result.putString("account", name);
+            result.putString("issuer", name);
             getParentFragmentManager().setFragmentResult("requestKey", result);
             dismiss();
         });
 
         Bundle args = getArguments();
         if (args != null) {
-            mBinding.account.setText(args.getString("account"));
-            mBinding.issuer.setText(args.getString("issuer"));
+            String account = args.getString("account");
+            if (account == null || account.isEmpty()) {
+                account = args.getString("issuer");
+            }
+            mBinding.account.setText(account);
             mBinding.image.setBackgroundColor(getArguments().getInt("color"));
 
             int imageId = args.getInt("image_id");
@@ -80,5 +84,14 @@ public class EditTokenDialogFragment extends DialogFragment {
         }
 
         return mBinding.getRoot();
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (getDialog() != null && getDialog().getWindow() != null) {
+            int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.92);
+            getDialog().getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
     }
 }

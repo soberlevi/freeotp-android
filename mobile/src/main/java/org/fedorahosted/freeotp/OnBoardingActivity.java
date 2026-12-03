@@ -17,7 +17,7 @@ import com.google.android.material.tabs.TabLayout;
 public class OnBoardingActivity extends AppCompatActivity {
 
     public static final String COMPLETED_ONBOARDING = "onBoardingComplete";
-    private static final int NUM_PAGES = 3;
+    private static final int NUM_PAGES = 1;
     private ViewPager2 viewPager;
     private FragmentStateAdapter pagerAdapter;
 
@@ -36,8 +36,7 @@ public class OnBoardingActivity extends AppCompatActivity {
         ViewPager2 viewPager = findViewById(R.id.pager);
 
         tabLayout.addTab(tabLayout.newTab().setText(""));
-        tabLayout.addTab(tabLayout.newTab().setText(""));
-        tabLayout.addTab(tabLayout.newTab().setText(""));
+        tabLayout.setVisibility(android.view.View.GONE);
 
         tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
@@ -91,10 +90,6 @@ public class OnBoardingActivity extends AppCompatActivity {
             switch (position) {
                 case 0:
                     return new WelcomeFragment();
-                case 1:
-                    return new KeystoreFragment();
-                case 2:
-                    return new BackupsFragment();
             }
             return new WelcomeFragment();
         }

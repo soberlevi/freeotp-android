@@ -26,6 +26,8 @@ import android.Manifest;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -37,6 +39,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -62,13 +65,16 @@ import com.google.zxing.LuminanceSource;
 import com.google.zxing.MultiFormatReader;
 import com.google.zxing.NotFoundException;
 import com.google.zxing.PlanarYUVLuminanceSource;
+import com.google.zxing.RGBLuminanceSource;
 import com.google.zxing.WriterException;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.common.HybridBinarizer;
 import com.google.zxing.qrcode.QRCodeWriter;
 
+import org.fedorahosted.freeotp.R;
 import org.fedorahosted.freeotp.databinding.FragmentScanBinding;
 
+import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.Map;
@@ -81,6 +87,7 @@ public class ScanDialogFragment extends AppCompatDialogFragment implements Image
 
     private FragmentScanBinding mBinding;
     private ActivityResultLauncher<String> mRequestPermissionLauncher;
+    private ActivityResultLauncher<String> mPickImageLauncher;
 
     ExecutorService mCameraExecutor = null;
     private ProcessCameraProvider mCameraProvider = null;
@@ -97,8 +104,15 @@ public class ScanDialogFragment extends AppCompatDialogFragment implements Image
             isGranted -> {
                 if (isGranted) {
                     startCamera();
-                } else {
-                    dismiss();
+                } else if (mBinding != null) {
+                    // Keep the dialog open so the album picker remains usable.
+                    showError();
+                }
+            });
+        mPickImageLauncher = registerForActivityResult(new ActivityResultContracts.GetContent(),
+            uri -> {
+                if (uri != null) {
+                    decodeFromAlbum(uri);
                 }
             });
     }
@@ -108,6 +122,7 @@ public class ScanDialogFragment extends AppCompatDialogFragment implements Image
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         mBinding = FragmentScanBinding.inflate(inflater);
+        mBinding.pickAlbum.setOnClickListener(v -> mPickImageLauncher.launch("image/*"));
         return mBinding.getRoot();
     }
 
@@ -177,7 +192,9 @@ public class ScanDialogFragment extends AppCompatDialogFragment implements Image
                 mCameraProvider.unbindAll();
             }
 
-            mCameraExecutor.shutdown();
+            if (mCameraExecutor != null) {
+                mCameraExecutor.shutdown();
+            }
         });
     }
 
@@ -289,6 +306,82 @@ public class ScanDialogFragment extends AppCompatDialogFragment implements Image
         }
 
         imageProxy.close();
+    }
+
+
+    private Bitmap loadBitmap(Uri uri) throws Exception {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        try (InputStream in = requireContext().getContentResolver().openInputStream(uri)) {
+            BitmapFactory.decodeStream(in, null, bounds);
+        }
+        int sample = 1;
+        while (Math.max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 1024) {
+            sample *= 2;
+        }
+        BitmapFactory.Options opts = new BitmapFactory.Options();
+        opts.inSampleSize = sample;
+        try (InputStream in = requireContext().getContentResolver().openInputStream(uri)) {
+            return BitmapFactory.decodeStream(in, null, opts);
+        }
+    }
+
+    private String decodeQr(Bitmap bitmap) {
+        int width = bitmap.getWidth();
+        int height = bitmap.getHeight();
+        int[] pixels = new int[width * height];
+        bitmap.getPixels(pixels, 0, width, 0, 0, width, height);
+        LuminanceSource source = new RGBLuminanceSource(width, height, pixels);
+        BinaryBitmap bb = new BinaryBitmap(new HybridBinarizer(source));
+        Map<DecodeHintType, Object> hints = Map.of(
+                DecodeHintType.POSSIBLE_FORMATS, List.of(BarcodeFormat.QR_CODE),
+                DecodeHintType.ALSO_INVERTED, Boolean.TRUE,
+                DecodeHintType.TRY_HARDER, Boolean.TRUE
+        );
+        try {
+            return new MultiFormatReader().decode(bb, hints).getText();
+        } catch (NotFoundException e) {
+            return null;
+        }
+    }
+
+    private void decodeFromAlbum(Uri uri) {
+        new Thread(() -> {
+            String text = null;
+            try {
+                Bitmap bitmap = loadBitmap(uri);
+                if (bitmap != null) {
+                    text = decodeQr(bitmap);
+                    for (int angle = 90; text == null && angle < 360; angle += 90) {
+                        Matrix matrix = new Matrix();
+                        matrix.postRotate(angle);
+                        Bitmap rotated = Bitmap.createBitmap(bitmap, 0, 0,
+                                bitmap.getWidth(), bitmap.getHeight(), matrix, true);
+                        text = decodeQr(rotated);
+                    }
+                }
+            } catch (Exception e) {
+                Log.e(LOGTAG, "Exception", e);
+            }
+            final String result = text;
+            if (!isAdded()) {
+                return;
+            }
+            requireActivity().runOnUiThread(() -> {
+                if (!isAdded()) {
+                    return;
+                }
+                if (result == null) {
+                    Toast.makeText(requireContext(), R.string.scan_no_qr, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                stopCamera();
+                vibrate();
+                Activity a = (Activity) requireActivity();
+                a.addToken(Uri.parse(result), true);
+                dismiss();
+            });
+        }).start();
     }
 
     public void showError() {

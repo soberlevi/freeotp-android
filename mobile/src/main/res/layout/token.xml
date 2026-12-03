@@ -21,6 +21,7 @@
 
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:card_view="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="72dp"
     card_view:cardCornerRadius="4dp">
@@ -83,7 +84,7 @@
             android:ellipsize="middle"
             android:gravity="bottom"
             android:singleLine="true"
-            android:text="Facebook"
+            tools:text="Facebook"
             android:textAppearance="?android:textAppearanceListItem"
             android:textStyle="bold" />
 
@@ -101,7 +102,7 @@
             android:ellipsize="middle"
             android:gravity="bottom"
             android:singleLine="true"
-            android:text="npmccallum"
+            tools:text="npmccallum"
             android:textAppearance="?android:textAppearanceListItemSecondary" />
     </RelativeLayout>
 
@@ -155,7 +156,7 @@
 
             android:layout_alignParentBottom="true"
             android:background="?buttoncolor"
-            android:contentDescription="Share Code"
+            android:contentDescription="@string/share_code"
             android:src="@drawable/ic_share"
             android:theme="@style/FreeOTP.Purple" />
 
@@ -174,7 +175,7 @@
             android:layout_toEndOf="@id/icons_active"
 
             android:gravity="center"
-            android:text="012 345"
+            tools:text="012 345"
             android:textStyle="bold"
 
             app:autoSizeTextType="uniform" />

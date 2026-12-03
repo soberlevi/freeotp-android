@@ -246,13 +246,19 @@ class ViewHolder extends RecyclerView.ViewHolder {
     }
 
     void bind(Token token, int color, int image_id, String image_url, Code code, boolean selected, Token.Type type) {
-        String issuer = token.getIssuer();
-        if (issuer == null)
-            issuer = mView.getResources().getString(R.string.unknown_issuer);
+        // Show a single unified account name only.
+        String name = token.getLabel();
+        if (name == null || name.isEmpty()) {
+            name = token.getIssuer();
+        }
+        if (name == null) {
+            name = "";
+        }
 
         mLock.setVisibility(token.getLock() ? View.VISIBLE : View.GONE);
-        mIssuer.setText(issuer);
-        mLabel.setText(token.getLabel());
+        mIssuer.setText(name);
+        mLabel.setText(name);
+        mLabel.setVisibility(View.GONE);
         mImage.setBackgroundColor(color);
         mImageActive.setBackgroundColor(color);
 
