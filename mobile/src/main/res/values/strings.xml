@@ -107,6 +107,7 @@
     <string name="manual_accessibility_interval">令牌间隔</string>
     <string name="manual_empty_secret">密钥不能为空</string>
     <string name="manual_empty_account">请输入账号名称</string>
+    <string name="manual_empty_issuer">请输入发行方</string>
     <string name="manual_malformed_issuer_account">发行方和账号不能包含“:”</string>
 
     <string name="edit_token">编辑令牌</string>

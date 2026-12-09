@@ -23,6 +23,16 @@
     </FrameLayout>
 
     <EditText
+        android:id="@+id/issuer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:hint="@string/manual_issuer_hint"
+        android:inputType="textPersonName"
+        android:minHeight="64dp"
+        android:textSize="18sp" />
+
+    <EditText
         android:id="@+id/account"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

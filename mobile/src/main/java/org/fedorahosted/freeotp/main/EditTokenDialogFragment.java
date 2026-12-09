@@ -58,20 +58,16 @@ public class EditTokenDialogFragment extends DialogFragment {
 
         mBinding.save.setOnClickListener(v -> {
             Bundle result = new Bundle();
-            String name = mBinding.account.getText().toString().trim();
-            result.putString("account", name);
-            result.putString("issuer", name);
+            result.putString("account", mBinding.account.getText().toString().trim());
+            result.putString("issuer", mBinding.issuer.getText().toString().trim());
             getParentFragmentManager().setFragmentResult("requestKey", result);
             dismiss();
         });
 
         Bundle args = getArguments();
         if (args != null) {
-            String account = args.getString("account");
-            if (account == null || account.isEmpty()) {
-                account = args.getString("issuer");
-            }
-            mBinding.account.setText(account);
+            mBinding.account.setText(args.getString("account"));
+            mBinding.issuer.setText(args.getString("issuer"));
             mBinding.image.setBackgroundColor(getArguments().getInt("color"));
 
             int imageId = args.getInt("image_id");

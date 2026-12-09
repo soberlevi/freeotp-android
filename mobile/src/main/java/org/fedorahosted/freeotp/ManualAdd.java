@@ -42,15 +42,16 @@ public class ManualAdd extends AppCompatActivity {
     private Uri makeUri() {
         // Standard defaults used by most authenticators:
         // TOTP, SHA1, 6 digits, 30 second period.
-        String name = mBinding.account.getText().toString().trim();
+        String issuer = mBinding.issuer.getText().toString().trim();
+        String account = mBinding.account.getText().toString().trim();
         String secret = mBinding.secret.getText().toString()
                 .replaceAll("[\\s-]", "").toUpperCase(java.util.Locale.US);
         Uri.Builder builder = new Uri.Builder();
         builder.scheme("otpauth")
                 .authority("totp")
-                .appendPath(name + ":" + name)
+                .appendPath(issuer + ":" + account)
                 .appendQueryParameter("secret", secret)
-                .appendQueryParameter("issuer", name)
+                .appendQueryParameter("issuer", issuer)
                 .appendQueryParameter("algorithm", "SHA1")
                 .appendQueryParameter("digits", "6")
                 .appendQueryParameter("period", "30");
@@ -58,16 +59,18 @@ public class ManualAdd extends AppCompatActivity {
     }
 
     private boolean inputValid() {
-        String name = mBinding.account.getText().toString().trim();
-        String secret = mBinding.secret.getText().toString();
+        String issuer = mBinding.issuer.getText().toString().trim();
         String account = mBinding.account.getText().toString().trim();
+        String secret = mBinding.secret.getText().toString();
         @StringRes int msgId = 0;
 
-        if (TextUtils.isEmpty(account)) {
+        if (TextUtils.isEmpty(issuer)) {
+            msgId = R.string.manual_empty_issuer;
+        } else if (TextUtils.isEmpty(account)) {
             msgId = R.string.manual_empty_account;
         } else if (TextUtils.isEmpty(secret.trim())) {
             msgId = R.string.manual_empty_secret;
-        } else if (account.contains(":")) {
+        } else if (issuer.contains(":") || account.contains(":")) {
             msgId = R.string.manual_malformed_issuer_account;
         }
 

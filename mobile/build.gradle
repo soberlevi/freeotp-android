@@ -7,8 +7,8 @@ android {
         applicationId "org.fedorahosted.freeotp.zhcn"
         minSdkVersion 23
         targetSdkVersion 35
-        versionCode 55
-        versionName "2.0.6-zh.7"
+        versionCode 56
+        versionName "2.0.6-zh.8"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments clearPackageData: 'true'
         multiDexEnabled = true

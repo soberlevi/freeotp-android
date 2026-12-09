@@ -28,6 +28,15 @@
             android:orientation="vertical">
 
             <EditText
+                android:id="@+id/issuer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ems="10"
+                android:hint="@string/manual_issuer_hint"
+                android:inputType="textPersonName"
+                android:minHeight="48dp" />
+
+            <EditText
                 android:id="@+id/account"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
