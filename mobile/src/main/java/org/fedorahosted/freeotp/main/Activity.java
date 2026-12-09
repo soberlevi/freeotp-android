@@ -637,9 +637,25 @@ public class Activity extends AppCompatActivity
         }
     }
 
+    private static boolean equal(String a, String b) {
+        return a == null ? b == null : a.equals(b);
+    }
+
     void addToken(final Uri uri, boolean enableSecurity) {
         try {
             Pair<SecretKey, Token> pair = enableSecurity ? Token.parse(uri) : Token.parseUnsafe(uri);
+            for (int i = 0; i < mTokenAdapter.getItemCount(); i++) {
+                Pair<String, String> existing = mTokenAdapter.getLabel(i);
+                if (equal(pair.second.getLabel(), existing.first)
+                        && equal(pair.second.getIssuer(), existing.second)) {
+                    new AlertDialog.Builder(this)
+                            .setTitle(R.string.main_duplicate_title)
+                            .setMessage(R.string.main_duplicate_message)
+                            .setPositiveButton(R.string.ok, null)
+                            .show();
+                    return;
+                }
+            }
             mRecyclerView.scrollToPosition(mTokenAdapter.add(pair.first, pair.second));
         } catch (Token.UnsafeUriException e) {
             new AlertDialog.Builder(this)

@@ -53,6 +53,8 @@
     <string name="main_unsafe_message">你尝试添加的令牌使用了较弱的加密参数，强烈不建议使用！请通知你的令牌提供方。</string>
     <string name="main_invalid_title">令牌无效！</string>
     <string name="main_invalid_message">你尝试添加的令牌无效。请通知你的令牌提供方。</string>
+    <string name="main_duplicate_title">已有重复的记录</string>
+    <string name="main_duplicate_message">已有相同发行方和账号的令牌，未添加到列表。</string>
     <string name="main_error_title">错误！</string>
     <string name="main_error_message">添加令牌时发生错误。</string>
     <string name="main_lock_message">此令牌要求每次使用时都进行身份验证，因此必须启用设备的锁屏功能。请启用锁屏安全设置，然后重新添加该令牌。</string>
